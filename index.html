@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ioowv+TrnaJy5J5awK9d9CdGkyEpJWL7XhXQLX7hnbM='; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"
+  />
+  <title>PILOT · Démo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6f9;
+      color: #152d43;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #10283e;
+      color: white;
+    }
+    nav,
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px 5%;
+    }
+    nav,
+    .row,
+    article {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    b {
+      letter-spacing: 3px;
+      font-size: 21px;
+    }
+    i {
+      display: inline-block;
+      width: 16px;
+      height: 20px;
+      background: #47dfbf;
+      clip-path: polygon(0 90%, 55% 0, 100% 100%, 55% 66%);
+      margin-right: 8px;
+    }
+    small {
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 1px;
+    }
+    nav small {
+      color: #5ce0c0;
+    }
+    h1 {
+      font-size: clamp(27px, 5vw, 38px);
+      letter-spacing: -1.4px;
+      margin: 15px 0 0;
+    }
+    p {
+      margin: 6px 0 18px;
+      color: #516779;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid #cddae2;
+      background: white;
+      color: inherit;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: #048675;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    .primary {
+      background: #007366;
+      color: white;
+      border-color: transparent;
+    }
+    nav button {
+      background: #1d3b52;
+      border-color: #406076;
+      margin-left: auto;
+    }
+    .grow {
+      flex: 1;
+      min-width: 150px;
+      overflow-wrap: anywhere;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    #stats button {
+      text-align: left;
+      font-size: 13px;
+      color: #526576;
+    }
+    #stats strong {
+      display: block;
+      font-size: 27px;
+      color: #163650;
+    }
+    #stats button[aria-pressed="true"] {
+      background: #e0f6ef;
+      border-color: #03836e;
+    }
+    article,
+    details,
+    dialog {
+      background: white;
+      border-radius: 13px;
+      border: 1px solid #dde5ea;
+      padding: 17px;
+      margin: 9px 0;
+    }
+    article span {
+      display: block;
+      font-size: 13px;
+      color: #526576;
+    }
+    article input {
+      width: 21px;
+      height: 21px;
+      accent-color: #007366;
+    }
+    article.done .grow {
+      text-decoration: line-through;
+      color: #667;
+    }
+    dialog {
+      width: min(440px, 94%);
+      margin: auto;
+      color: inherit;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #11293db0;
+    }
+    label {
+      display: block;
+      margin-bottom: 14px;
+    }
+    label input {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    #status {
+      color: #00695c;
+      font-weight: 600;
+      margin: 14px 0;
+    }
+    #problem,
+    #error {
+      color: #a02c1b;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 18px 0 8px;
+    }
+    @media (max-width: 550px) {
+      nav {
+        gap: 7px;
+      }
+      nav button,
+      button,
+      select {
+        font-size: 13px;
+        padding: 10px;
+      }
+      #add input:first-child {
+        flex-basis: 100%;
+      }
+      article {
+        padding: 12px;
+        gap: 8px;
+      }
+      article .grow {
+        min-width: 115px;
+      }
+      #stats button {
+        padding: 10px 6px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b><i></i>PILOT</b><small>DÉMO WEB</small
+      ><button id="access">Ouvrir un coffre</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Mes tâches</h1>
+    <p id="note">
+      Données fictives uniquement. Les essais libres disparaissent au
+      rechargement.
+    </p>
+    <div id="stats"></div>
+    <form class="row" id="add">
+      <input
+        class="grow"
+        id="title"
+        placeholder="Nouvelle tâche fictive"
+        aria-label="Titre"
+        required
+        maxlength="140"
+        pattern=".*\S.*"
+      />
+      <select id="priority" aria-label="Priorité">
+        <option>P1</option>
+        <option selected>P2</option>
+        <option>P3</option>
+      </select>
+      <input type="date" id="date" aria-label="Échéance" />
+      <button class="primary">Ajouter</button>
+    </form>
+    <div id="status" role="status"></div>
+    <div id="problem" role="alert"></div>
+    <div id="list"></div>
+    <details id="tools" hidden>
+      <summary>Gérer mon coffre de test</summary>
+      <p>
+        Enregistrement chiffré dans ce navigateur. Verrouillage après 5 minutes
+        d’inactivité. Le format Web est indépendant de PILOT Debian.
+      </p>
+      <div class="row">
+        <button id="sync">Synchroniser</button
+        ><button id="export">Exporter le coffre</button
+        ><button id="restore">Restaurer une copie locale</button>
+      </div>
+      <input hidden type="file" id="file" accept=".json" />
+      <p>
+        En cas de conflit, exporte ta copie, puis charge la version GitHub et
+        reporte tes modifications.
+      </p>
+      <button id="pull">Recharger depuis GitHub</button>
+    </details>
+  </main>
+  <dialog id="login">
+    <form id="signin">
+      <small>PILOT WEB · TEST</small>
+      <h2>Coffre de démonstration</h2>
+      <p>
+        Utilise un mot de passe unique de test. Aucun moyen de récupération.
+      </p>
+      <label
+        >Mot de passe du coffre<input
+          type="password"
+          id="pass"
+          minlength="12"
+          required
+          autocomplete="off"
+          placeholder="12 caractères minimum"
+      /></label>
+      <label id="confirmLabel"
+        >Confirmation à la création<input
+          type="password"
+          id="again"
+          autocomplete="off"
+      /></label>
+      <label
+        >Jeton GitHub facultatif<input
+          type="password"
+          id="token"
+          autocomplete="off"
+          placeholder="github_pat_…"
+      /></label>
+      <p>
+        Limite le jeton au dépôt privé PILOT-DATA de ton compte, avec lecture et
+        écriture des contenus. Il reste en mémoire le temps de la session. Sans
+        jeton, le coffre reste local.
+      </p>
+      <p id="error" role="alert"></p>
+      <div class="row">
+        <button class="primary" id="enter">Continuer</button
+        ><button type="button" id="cancel">Annuler</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="backup">
+    <form method="dialog">
+      <label
+        >Mot de passe de la copie<input
+          type="password"
+          id="old"
+          autocomplete="off" /></label
+      ><button value="ok">Restaurer</button> <button value="no">Annuler</button>
+    </form>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const slot = "pilot-web-test-v1",
+      enc = new TextEncoder();
+    const sample = () =>
+      [
+        "Préparer le programme de l’atelier",
+        "Réserver la salle de formation",
+        "Relire le compte rendu",
+      ].map((title, i) => ({
+        title,
+        priority: "P" + (i + 1),
+        date: "",
+        done: i === 2,
+      }));
+    let rows = sample(),
+      filter = 0,
+      key,
+      salt,
+      token = "",
+      base = "",
+      record = null,
+      timer,
+      pending,
+      busy = false;
+    function render() {
+      const done = rows.filter((t) => t.done).length;
+      $("stats").replaceChildren();
+      ["Toutes", "À faire", "Terminées"].forEach((name, i) => {
+        const b = document.createElement("button"),
+          n = document.createElement("strong");
+        n.textContent = [rows.length, rows.length - done, done][i];
+        b.append(name, n);
+        b.setAttribute("aria-pressed", filter === i);
+        b.onclick = () => {
+          filter = i;
+          render();
+        };
+        $("stats").append(b);
+      });
+      $("list").replaceChildren();
+      rows.forEach((t, i) => {
+        if (filter && t.done !== (filter === 2)) return;
+        const a = document.createElement("article");
+        a.innerHTML =
+          '<input type="checkbox" aria-label="Terminer"><div class="grow"></div><button>Modifier</button><button aria-label="Supprimer">×</button>';
+        const [check, label, edit, del] = a.children;
+        check.checked = t.done;
+        a.classList.toggle("done", t.done);
+        label.textContent = t.title;
+        const meta = document.createElement("span");
+        meta.textContent =
+          t.priority +
+          "  ·  " +
+          (t.date ? t.date.split("-").reverse().join("/") : "Sans échéance");
+        label.append(meta);
+        check.onchange = () => change((copy) => (copy[i].done = check.checked));
+        edit.onclick = () => {
+          const v = prompt("Titre de la tâche", t.title)?.trim();
+          if (v) change((copy) => (copy[i].title = v.slice(0, 140)));
+        };
+        del.onclick = () => {
+          if (confirm("Supprimer cette tâche ?"))
+            change((copy) => copy.splice(i, 1));
+        };
+        $("list").append(a);
+      });
+      if (!$("list").children.length)
+        $("list").textContent = "Aucune tâche dans cette vue.";
+      $("tools").hidden = !key;
+      $("sync").hidden = $("pull").hidden = !token;
+      $("access").textContent = key ? "Verrouiller" : "Ouvrir un coffre";
+      $("note").textContent = key
+        ? "Coffre de test · Données fictives uniquement"
+        : "Essai libre · Données fictives uniquement. Les changements disparaissent au rechargement.";
+    }
+    const random = (n) => crypto.getRandomValues(new Uint8Array(n));
+    function b64(bytes) {
+      let s = "";
+      for (const x of bytes) s += String.fromCharCode(x);
+      return btoa(s);
+    }
+    const bytes = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
+    async function derive(password, s) {
+      const material = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"],
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: bytes(s), iterations: 600000, hash: "SHA-256" },
+        material,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"],
+      );
+    }
+    async function seal(tasks) {
+      const iv = random(12);
+      const cipher = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        enc.encode(JSON.stringify(tasks)),
+      );
+      return { v: 1, salt, iv: b64(iv), data: b64(new Uint8Array(cipher)) };
+    }
+    async function openVault(v, k) {
+      const data = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: bytes(v.iv) },
+        k,
+        bytes(v.data),
+      );
+      const list = JSON.parse(new TextDecoder().decode(data));
+      if (
+        v.v !== 1 ||
+        !Array.isArray(list) ||
+        !list.every(
+          (t) =>
+            typeof t.title === "string" &&
+            typeof t.date === "string" &&
+            /^P[123]$/.test(t.priority) &&
+            typeof t.done === "boolean",
+        )
+      )
+        throw Error();
+      return list;
+    }
+    function fail(message) {
+      throw new Error("PILOT " + message);
+    }
+    function explain(e) {
+      return e.message?.startsWith("PILOT ")
+        ? e.message.slice(6)
+        : "Opération interrompue. Vérifie le mot de passe, le coffre, le stockage et le réseau.";
+    }
+    function persist(next) {
+      if (JSON.stringify(next).length > 900000)
+        fail("Coffre trop volumineux pour ce test.");
+      if (
+        localStorage.getItem(slot) !== (record ? JSON.stringify(record) : null)
+      )
+        fail("Autre onglet actif. Recharge la page.");
+      localStorage.setItem(slot, JSON.stringify(next));
+      record = next;
+    }
+    function status(msg) {
+      $("status").textContent = msg;
+    }
+    async function api(url, body, missing = false) {
+      const r = await fetch("https://api.github.com" + url, {
+        method: body ? "PUT" : "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: "no-store",
+        redirect: "error",
+        credentials: "omit",
+        signal: AbortSignal.timeout(15000),
+      });
+      if (missing && r.status === 404) return null;
+      if (!r.ok)
+        fail(
+          "GitHub " +
+            r.status +
+            " · Vérifie les droits ou une modification concurrente.",
+        );
+      return r.json();
+    }
+    async function remote() {
+      const repo = await api(base);
+      if (
+        repo.private !== true ||
+        repo.full_name.toLowerCase() !== base.slice(7).toLowerCase()
+      )
+        fail("Dépôt privé PILOT-DATA obligatoire.");
+      const file = await api(base + "/contents/test-v1.json", null, true);
+      return file
+        ? { vault: JSON.parse(atob(file.content)), sha: file.sha }
+        : null;
+    }
+    async function sync(force = false) {
+      if (!token) return;
+      status("Synchronisation…");
+      const other = await remote();
+      if (force && !other) fail("Aucun coffre distant.");
+      if ((other?.sha ?? null) !== record.sha || force) {
+        if (record.dirty && !force)
+          fail("Conflit détecté. Copie locale conservée, aucun envoi.");
+        if (!other || other.vault.salt !== salt)
+          fail("Coffre distant supprimé ou différent. Aucun envoi.");
+        const next = await openVault(other.vault, key);
+        persist({ ...record, ...other, dirty: false });
+        rows = next;
+        render();
+      } else if (record.dirty) {
+        const result = await api(base + "/contents/test-v1.json", {
+          message: "PILOT Web · Test",
+          content: btoa(JSON.stringify(record.vault)),
+          ...(record.sha ? { sha: record.sha } : {}),
+        });
+        persist({ ...record, sha: result.content.sha, dirty: false });
+      }
+      status("Synchronisé · " + new Date().toLocaleTimeString("fr-FR"));
+    }
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      $("problem").textContent = "";
+      $("error").textContent = "";
+      document.querySelector("main").inert = true;
+      $("enter").disabled = true;
+      try {
+        await fn();
+      } catch (e) {
+        status(key ? "Dernière opération non confirmée" : "");
+        $($("login").open ? "error" : "problem").textContent = explain(e);
+        render();
+      } finally {
+        busy = false;
+        document.querySelector("main").inert = false;
+        $("enter").disabled = false;
+      }
+    }
+    function schedule() {
+      clearTimeout(pending);
+      if (token)
+        pending = setTimeout(
+          () => (busy ? schedule() : run(() => sync())),
+          2200,
+        );
+    }
+    function change(fn) {
+      return run(async () => {
+        const copy = structuredClone(rows);
+        fn(copy);
+        if (key) {
+          persist({ ...record, vault: await seal(copy), dirty: true });
+          status(
+            token
+              ? "Enregistré ici · Envoi en attente"
+              : "Enregistré localement",
+          );
+          schedule();
+        }
+        rows = copy;
+        render();
+        $("add").reset();
+      });
+    }
+    $("add").onsubmit = (e) => {
+      e.preventDefault();
+      filter = 0;
+      change((copy) =>
+        copy.unshift({
+          title: $("title").value.trim(),
+          priority: $("priority").value,
+          date: $("date").value,
+          done: false,
+        }),
+      );
+    };
+    function lock() {
+      document.body.replaceChildren();
+      location.reload();
+    }
+    function activity() {
+      clearTimeout(timer);
+      if (key) timer = setTimeout(lock, 300000);
+    }
+    for (const event of ["keydown", "pointerdown"])
+      addEventListener(event, activity);
+    $("access").onclick = () => {
+      if (key) return lock();
+      $("error").textContent = "";
+      $("login").showModal();
+    };
+    $("cancel").onclick = () => $("login").close();
+    $("login").onclose = () => $("signin").reset();
+    $("login").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    $("signin").onsubmit = (e) => {
+      e.preventDefault();
+      run(async () => {
+        $("cancel").disabled = true;
+        try {
+          record = JSON.parse(localStorage.getItem(slot));
+          token = $("token").value.trim();
+          let other = null;
+          if (token) {
+            if (!token.startsWith("github_pat_"))
+              fail("Utilise un jeton à permissions fines.");
+            const user = await api("/user");
+            base = "/repos/" + encodeURIComponent(user.login) + "/PILOT-DATA";
+            if (record?.base && record.base !== base)
+              fail("Le coffre local appartient à un autre compte.");
+            other = await remote();
+            if (record && !record.base && other)
+              fail(
+                "Un coffre existe déjà en ligne. Utilise un profil vierge pour l’ouvrir.",
+              );
+            if (
+              record &&
+              !record.base &&
+              !confirm(
+                "Envoyer ce coffre local chiffré dans ton dépôt privé PILOT-DATA ?",
+              )
+            )
+              fail("Envoi annulé.");
+          }
+          const current = record?.vault || other?.vault;
+          if (!current && $("pass").value !== $("again").value)
+            fail("Confirme le mot de passe pour créer le coffre.");
+          salt = current?.salt || b64(random(16));
+          const k = await derive($("pass").value, salt);
+          const next = current ? await openVault(current, k) : sample();
+          key = k;
+          if (!record)
+            persist({
+              base,
+              sha: other?.sha || null,
+              dirty: !other,
+              vault: current || (await seal(next)),
+            });
+          else if (token && !record.base) persist({ ...record, base });
+          rows = next;
+          filter = 0;
+          $("login").close();
+          activity();
+          render();
+          status("Coffre local ouvert");
+        } catch (e) {
+          key = null;
+          token = "";
+          base = "";
+          throw e;
+        } finally {
+          $("cancel").disabled = false;
+        }
+        await sync();
+      });
+    };
+    $("sync").onclick = () => run(() => sync());
+    $("pull").onclick = () => {
+      if (confirm("Remplacer les changements locaux par la copie GitHub ?"))
+        run(() => sync(true));
+    };
+    $("export").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(record.vault)]));
+      a.download = "pilot-web-test.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("restore").onclick = () => $("file").click();
+    $("file").onchange = () =>
+      run(async () => {
+        const f = $("file").files[0];
+        $("file").value = "";
+        if (!f || f.size > 900000) fail("Copie absente ou trop volumineuse.");
+        const v = JSON.parse(await f.text());
+        const dialog = $("backup");
+        dialog.returnValue = "";
+        dialog.showModal();
+        await new Promise((resolve) => (dialog.onclose = resolve));
+        const password = dialog.returnValue === "ok" ? $("old").value : "";
+        $("old").value = "";
+        if (!password) return;
+        const next = await openVault(v, await derive(password, v.salt));
+        if (
+          confirm(
+            "Remplacer les tâches actuelles et synchroniser si connecté ?",
+          )
+        ) {
+          persist({ ...record, vault: await seal(next), dirty: true });
+          rows = next;
+          render();
+          status("Copie restaurée localement");
+          schedule();
+        }
+      });
+    if (self !== top) document.body.replaceChildren();
+    else render();
+  </script>
+</html>
